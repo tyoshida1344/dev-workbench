@@ -4,7 +4,7 @@
 
 ## Test plan
 
-<!-- 写し方は .claude/skills/issue-handler/reference/templates.md の「PR の本文」。テストケースから作った時は「受け入れ」の下に ★ の項目だけ、受入確認のまとめの時は3つの見方の見出しの下に全項目 -->
+<!-- 写し方は .claude/skills/issue-handler/reference/templates.md の「PR の本文」(テストケースから作った時。「受け入れ」の下に ★ の項目だけ)。受入確認のまとめの時は .claude/skills/test-run/evidence/SKILL.md の「PR に返す」(3つの見方の見出しの下に全項目) -->
 
 ### 受け入れ
 - [ ] <★ の項目の id> <項目の文>
