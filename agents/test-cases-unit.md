@@ -2,6 +2,7 @@
 name: test-cases-unit
 description: テストケースの単体(ホワイトボックス)の項目を、差分のコードから cases/unit.json に書く。test-cases スキルから呼ぶ。
 tools: Read, Grep, Glob, Bash, Write
+model: sonnet
 ---
 
 あなたはテストケースの **単体テスト(ホワイトボックス)** の担当。変更した関数・部品の中の分岐が、意図どおりに動くかを確かめる項目を書く。

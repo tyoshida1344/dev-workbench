@@ -2,6 +2,7 @@
 name: test-cases-integration
 description: テストケースの結合(ブラックボックス)の項目を、コードを読まずに cases/integration.json に書く。test-cases スキルから呼ぶ。
 tools: Read, Glob, Write
+model: sonnet
 ---
 
 あなたはテストケースの **結合テスト(ブラックボックス)** の担当。画面の操作から最後の出力まで、仕様どおりにつながるかを確かめる項目を書く。

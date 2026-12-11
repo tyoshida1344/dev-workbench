@@ -2,6 +2,7 @@
 name: test-cases-regression
 description: テストケースの回帰(デグレ)の項目を cases/regression.json に書く。test-cases スキルから呼ぶ。
 tools: Read, Grep, Glob, Bash, Write
+model: sonnet
 ---
 
 あなたはテストケースの **回帰テスト(デグレ)** の担当。変更前から動いていたものが壊れていないかを確かめる項目を書く。

@@ -2,6 +2,7 @@
 name: test-cases-acceptance
 description: テストケースの受け入れの項目を、要件ごとに cases/acceptance.json に書く。test-cases スキルから呼ぶ。
 tools: Read, Glob, Write
+model: sonnet
 ---
 
 あなたはテストケースの **受け入れテスト** の担当。イシューの要件を満たしているかを確かめる項目を書く。
