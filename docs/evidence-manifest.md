@@ -1,10 +1,8 @@
 # エビデンスの manifest.json
 
-書いたものが実際にどう出るかは、見本([`sample/evidence/`](/sample/evidence/))で見られる。
-ビューアを `?folder=sample` で開く。
-
 エビデンスビューアが読むファイル。動画・画像・テキストと同じDriveのフォルダに `manifest.json` という名前で置く。
 ビューアはフォルダの中をファイル名で探すので、`video` / `image` / `file` にはファイル名だけを書く(パスは書かない)。
+どう出るかは見本([`sample/evidence/`](/sample/evidence/)。ビューアを `?folder=sample` で開く)で見られる。
 
 ```json
 {
@@ -92,8 +90,7 @@
 
 ## テストケースとして書く
 
-テストケースは、`result` を書かずに(未実施として)同じ `manifest.json` に書く。
-テストを行ったら、項目ごとに `result`・`checks`・`video` か `image` を足し、`summary` を書く。
+テストケースは、`result` を書かずに(未実施として)同じ `manifest.json` に書く。行ったら項目ごとに `result`・`checks`・`video` か `image` を足し、`summary` を書く(書き方は `.claude/skills/test-run/reference/record.md`)。
 
 ```json
 {
@@ -106,7 +103,7 @@
 }
 ```
 
-- `title` は「何が正しいと言えれば合格か」を1文で書く(操作や期待する結果の言い換えにしない)
+- 項目の書き方は `.claude/skills/test-cases/reference/writing.md`
 - 未実施の項目は一覧で「未実施」の札になり、押すと前提・手順・期待する結果が出る(動画・画像はまだ無い)
 - `summary` は、結果を書いた項目だけを数える。未実施の数は書かない(ビューアが数える)
 

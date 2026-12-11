@@ -2,18 +2,15 @@
 
 読む時: `test-run` の振り分けで、テストケースを作っていない PR の受入確認をまとめる・エビデンスを残す時
 
-受け入れ項目を決め、受入確認の動画・画像と、確かめたことを書いた `manifest.json` を作業フォルダの1つのフォルダにまとめ、エビデンスビューアのURLを渡すまでを行う。
-流れは **項目を決める → 撮る → まとめる → 渡す → PR に返す**。撮る・記録するは `test-run` の本体と同じ決まりで行う。
-
-- 作業フォルダ・環境変数・Drive への置き方・ビューアのURL: [docs/workspace.md](/docs/workspace.md)(`DEV_WORKBENCH_DOCS` が空なら止めて聞く)
-- `manifest.json` の欄の意味: [docs/evidence-manifest.md](/docs/evidence-manifest.md)
+受け入れ項目を決め、動画・画像と `manifest.json` を作業フォルダの1つのフォルダにまとめ、エビデンスビューアのURLを渡す。
+流れは **項目を決める → 撮る → まとめる → 渡す → PR に返す**。作業フォルダ・Drive への置き方・ビューアのURLは [docs/workspace.md](/docs/workspace.md)。
 
 ## 守ること
 
 - テストケースを `test-cases` で作ってある時は、この手順ではなく `test-run` の本体で行う(項目の正本がテストケースの `manifest.json` になる)
 - **エビデンスをリポジトリにコミットしない。** リポジトリ(PR)に残すのはビューアのURLだけ
 - **受け入れ項目の正本は、受け入れ項目の一覧(`00-cases.md` と `manifest.json`)。** PR 本文の受入確認(Test plan)は、それを写したもの(写し方は下の「PR に返す」)。項目を足す・直す時は、一覧を直してから PR に写す
-- 撮ったものを書き換えて見せない。期待どおりでなかった項目(`ng` / `partial`)も消さない
+- 結果をよく見せない(`test-run/SKILL.md` の「守ること」)
 
 ## 1. フォルダを作る
 
@@ -63,19 +60,18 @@
 
 ## 3. 撮る
 
-`test-run/SKILL.md` の「エビデンスを撮る」(ファイル名・置き場)と `test-run/reference/capture.md`(撮り方)に従う。撮る手立ては、プロジェクトにあるものを使う。
+`test-run/reference/capture.md` に従う。撮る手立ては、プロジェクトにあるものを使う。
 
 - 項目に無い操作は撮らない。撮っている途中で足りないと気づいたら、先に一覧に項目を足してから撮る
 - 直してから撮り直す時は、前のものを残す(`test-run/retest/` の「同じ回の中での撮り直し」)
 
 ## 4. まとめる
 
-[templates/manifest.json](/.claude/skills/test-run/evidence/templates/manifest.json) をフォルダに写して埋める。結果・`checks`・`summary`・`notes` の書き方は `test-run/SKILL.md` の「記録する」。
+[templates/manifest.json](/.claude/skills/test-run/evidence/templates/manifest.json) をフォルダに写して埋める。結果・`checks`・`summary`・`notes` の書き方と、書いたあとの確かめは `test-run/reference/record.md`。
 
 - 節と項目は、項目の一覧(`00-cases.md`)の順にし、`title` は項目の確認内容にする
 - `source.commit` は撮った時のコミット。直すたびに一部の項目だけ撮り直したなら、最後のコミットを書き、どの項目をどのコミットで撮ったかを `notes` に書く
 - 確かめられなかった項目も消さずに `partial` にし、`note` にわけを書く
-- 書いたら `check-manifest.mjs <フォルダ>` で確かめ、エラーが出たら直してから次へ進む(コマンドは `test-cases/reference/format.md`「正本と証跡を作る」)
 
 ## 5. 渡す
 

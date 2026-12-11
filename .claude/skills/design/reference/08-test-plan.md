@@ -1,6 +1,6 @@
-# フェーズ10: テストの方針・計画
+# フェーズ8: テストの方針・計画
 
-作業フォルダ(`<作業フォルダ>`)の場所と共通の決まりは [SKILL.md](/.claude/skills/design/SKILL.md)にある。
+読む時: `design/SKILL.md` の「進め方」でフェーズ8に入る時(ライト版は段に入る時)。`<作業フォルダ>` と全フェーズ共通の決まりは `design/SKILL.md`。
 
 以下の「1」「2」などの番号は、ひな形 [templates/test.md](/.claude/skills/design/templates/test.md) の節の番号。何をどの節に書くかは、ひな形の `> 書き方:` に従う。
 

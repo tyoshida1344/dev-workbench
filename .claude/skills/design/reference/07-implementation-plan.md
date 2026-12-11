@@ -1,6 +1,6 @@
-# フェーズ9: 実装の方針・計画
+# フェーズ7: 実装の方針・計画
 
-作業フォルダ(`<作業フォルダ>`)の場所と共通の決まりは [SKILL.md](/.claude/skills/design/SKILL.md)にある。
+読む時: `design/SKILL.md` の「進め方」でフェーズ7に入る時(ライト版は段に入る時)。`<作業フォルダ>` と全フェーズ共通の決まりは `design/SKILL.md`。
 
 以下の「1.1」などの番号は、ひな形 [templates/impl.md](/.claude/skills/design/templates/impl.md) の節の番号。何をどの節に書くかは、ひな形の `> 書き方:` に従う。
 

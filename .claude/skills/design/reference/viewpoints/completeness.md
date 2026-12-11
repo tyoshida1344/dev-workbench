@@ -1,6 +1,6 @@
 # 詰め漏れ
 
-読む時機: どのイシューでも使う(判定せず常に適用する)。フェーズ5・7 で書く時と、設計のレビュー([review/SKILL.md](/.claude/skills/design/review/SKILL.md))で使う。
+読む時: どのイシューでも使う(判定せず常に適用する)。フェーズ4・5 で書く時と、設計のレビュー([review/SKILL.md](/.claude/skills/design/review/SKILL.md))で使う。
 
 ねらい: 実装に入ってから「ここが決まっていなかった」と分かる事態をなくす。
 
