@@ -1,88 +1,81 @@
 ---
 name: design
 description: >-
-  イシューの設計を進める時と、設計をレビューする時の入口。要件の整理から、最終仕様・受け入れ基準・実装の方針・テストの方針までを、作業フォルダの状況から今のフェーズを推し量り、「フェーズXから進めてよいですか」と確かめてから reference/ のフェーズ1〜10の手順で順に進める。小さい変更は、フェーズを3つの段にまとめたライト版で進める。「#123 の設計をして」「このイシューの設計を進めて」「設計の続きから」と言われた時、イシュー番号を渡されて設計を頼まれた時に使う。「設計をレビューして」「詰められていない点が無いか見て」と言われた時も、このスキルから設計のレビューの手順へ振り分ける。
+  イシューの設計(要件・最終仕様・受け入れ基準・実装とテストの方針)を進める時と、設計をレビューする時に使う。
+  「#123 の設計をして」「このイシューの設計を進めて」「設計の続きから」「設計をレビューして」「詰められていない点が無いか見て」など。
 ---
 
-# 設計の統括(フェーズ1〜10・ライト版)
+# 設計の統括(フェーズ1〜8・ライト版)
 
 dev-workbench の場所(以下 `<dev-workbench>`): `${CLAUDE_SKILL_DIR}/../../..`。中の手順・コマンド・サブエージェントに渡すパスは、ここを絶対パスにして使う(決まりは [docs/workspace.md](/docs/workspace.md) の「dev-workbench の場所」)。
 
 ## 振り分け
 
-頼まれたことで、読む手順を選ぶ。
-
 | 頼まれたこと | 読む手順 |
 |---|---|
 | 設計を進める・続きから・フェーズXをやる | このファイルの「版の選び方」「進め方」と、そのフェーズの手順 `design/reference/NN-*.md` |
 | ライト版で進める(「版の選び方」でライト版に決まった時) | ライト版([reference/light.md](/.claude/skills/design/reference/light.md)) |
-| 設計をレビューする・詰め漏れを見る | 設計のレビュー([review/SKILL.md](/.claude/skills/design/review/SKILL.md))。レビューの共通の進め方と出力の形は `review/SKILL.md` |
-| 実装の担当から、実装中に決めた・変えたことの報告を受けた | 実装からの反映([reference/11-feedback-from-impl.md](/.claude/skills/design/reference/11-feedback-from-impl.md)) |
+| 設計をレビューする・詰め漏れを見る | 設計のレビュー([review/SKILL.md](/.claude/skills/design/review/SKILL.md)) |
+| 実装の担当から、実装中に決めた・変えたことの報告を受けた | 実装からの反映([reference/feedback-from-impl.md](/.claude/skills/design/reference/feedback-from-impl.md)) |
 
-このファイルは、設計の進め方と、全フェーズに共通する決まりを持つ。各フェーズの手順(`design/reference/NN-*.md`)には、そのフェーズに固有の手順・調べ方・完了条件・例外のケースだけを書く。何をどの節に書くかは、ひな形(`design/templates/`)の `> 書き方:` が正本。フェーズに入る時に、その手順を読む。
+このファイルは、進め方と全フェーズに共通する決まりを持つ。各フェーズの手順には、そのフェーズに固有の手順・完了条件・例外のケースだけを書く。何をどの節に書くかは、ひな形(`design/templates/`)の `> 書き方:` が正本。
 
 ## 1. 作業フォルダと読むもの
 
-作業フォルダとビューアのURLは `docs/workspace.md`(`<dev-workbench>/docs/workspace.md`)のとおり。以下この作業フォルダを `<作業フォルダ>` と書く。設計に固有のことは次のとおり。
+作業フォルダとビューアのURLは `docs/workspace.md`(`<dev-workbench>/docs/workspace.md`)のとおり。以下この作業フォルダを `<作業フォルダ>` と書く。
 
-- 直下の文書は確定したものを置く: `index.md`(イシューの概要とリンク)、`QA.md`(今の未決だけ。未決がある間だけ置き、解決したら項目を消し、なくなったらファイルごと消す)、`spec.md`(最終仕様)、`acceptance.md`(受け入れ基準)、`impl.md`(実装の方針・計画)、`test.md`(テストの方針・計画)
-- `search/`(調査)・`spec/`(変更仕様)・`impl/`(実装の調査・検討)・`test/`(テストの検討)は、話題ごとの下書き。書き終えたら、決まったことを直下の文書にまとめる。`spec.md`・`impl.md`・`test.md` は直下に置き、下書きのフォルダの中には置かない
+- 直下の文書は確定したものを置く: `index.md`(イシューの概要とリンク)、`QA.md`(今の未決だけ。なくなったらファイルごと消す)、`spec.md`(最終仕様)、`acceptance.md`(受け入れ基準)、`impl.md`(実装の方針・計画)、`test.md`(テストの方針・計画)
+- `search/`(調査)・`spec/`(変更仕様)・`impl/`(実装の調査・検討)・`test/`(テストの検討)は、話題ごとの下書き。決まったことは直下の文書にまとめる(確定した文書は下書きのフォルダに置かない)
 - 設計を見せる時は、設計のビューア(`design/`)で作業フォルダを開くURLを渡す
 - 設計の Markdown は `docs/design-folder.md`(`<dev-workbench>/docs/design-folder.md`)を守る
 
 ### 読むもの
-- イシュー: フェーズ1([01-issue-review.md](/.claude/skills/design/reference/01-issue-review.md))の読み方で読む
-- コード: スキルを呼び出したリポジトリ(cwd)と、そのイシューやPRに出てくる関連リポジトリ。関連リポジトリが手元のどこにあるか分からなければ、ユーザーに聞く
-- 既存の仕様の根拠にするのは、各リポジトリの既定のブランチ(`origin/<既定のブランチ>`)。cwd 以外のリポジトリのブランチは切り替えず、`git show` で読む。課題ごとの worktree や作業中のブランチは、まだマージされていない変更を含むので、根拠にしない(あてはまった時はフェーズ4の「例外のケース」)
-- 各リポジトリの `CLAUDE.md` や `docs/` に、既存の仕様の背景や、守る決まり(実行してはいけない操作など)がある。既存の仕様を書く前に、関係するところを読む
+- イシュー: フェーズ1([01-issue-and-requirements.md](/.claude/skills/design/reference/01-issue-and-requirements.md))の読み方で読む
+- コード: スキルを呼び出したリポジトリ(cwd)と、そのイシューやPRに出てくる関連リポジトリ。手元のどこにあるか分からなければ、ユーザーに聞く
+- 既存の仕様の根拠は、各リポジトリの既定のブランチ(`origin/<既定のブランチ>`)。cwd 以外のリポジトリのブランチは切り替えず、`git show` で読む。worktree や作業中のブランチは、マージされていない変更を含むので根拠にしない(あてはまった時はフェーズ3の「例外のケース」)
+- 各リポジトリの `CLAUDE.md` や `docs/` の、既存の仕様の背景や守る決まり(実行してはいけない操作など)を、既存の仕様を書く前に読む
 
 ## 2. 版の選び方
 
-設計を始める前に、どの版で進めるかを、次の目安に照らして推し量る。根拠と一緒にユーザーに伝えて確かめ、ユーザーが別の版を選んだら、そちらに従う。目安はここにだけ書く(`issue-handler` もここを指す)。
+設計を始める前に、次の目安で版を推し量り、根拠と一緒にユーザーに確かめる(ユーザーが別の版を選んだら従う)。目安はここにだけ書く。
 
 | 版 | 目安 | 進め方 |
 |---|---|---|
-| フル版 | 次のどれかに当たる: データの形・保存されたデータ・権限・外とのやりとりが変わる / 影響するリポジトリが複数ある / 決める人がユーザー以外にもいる | フェーズ1〜10(下の「進め方」) |
+| フル版 | 次のどれかに当たる: データの形・保存されたデータ・権限・外とのやりとりが変わる / 影響するリポジトリが複数ある / 決める人がユーザー以外にもいる | フェーズ1〜8(下の「進め方」) |
 | ライト版 | フル版の目安に当たらないが、今の振る舞いを調べないと変更後を決められない、または影響する画面・機能が複数ある | 段1〜3([reference/light.md](/.claude/skills/design/reference/light.md)) |
 | 設計なし | 今の振る舞いを調べなくても、変更後が決まる | 設計の文書を作らない(`issue-handler` から来た時は、その手順のまま進める) |
 
-- 迷ったら、重い方の版にする
-- ライト版で進めている途中で、フル版の目安に当たると分かったら、ユーザーに伝えてフル版に移る。移り方は [reference/light.md](/.claude/skills/design/reference/light.md) の「フル版に移る」
+- 迷ったら、重い方の版にする。ライト版の途中でフル版の目安に当たったら、ユーザーに伝えて移る(`design/reference/light.md` の「フル版に移る」)
 - 作業フォルダに設計がある時は、`index.md` の「進め方」の行(ライト版で書く)で版を見分ける。無ければフル版
 
 ## 3. 進め方
 
-1. イシュー番号と、どのリポジトリかを確かめる。イシューを読む(上の「読むもの」)
-2. `<作業フォルダ>` の**ファイルの状況を読んで**、どのフェーズまで進んでいるかを推し量る。決まった判定の方法は無い。次の手がかりを合わせて判断する
-   - どのファイルがあるか(`index.md`、`search/`、`spec/`、`QA.md`、`spec.md`、`impl.md`、`impl/`、`images/`、`acceptance.md`、`test.md`、`test/`)
-   - 各ファイルの中身が、そのフェーズの完了条件を満たしているか(各フェーズの手順の「完了条件」を見る)
-   - `QA.md` に未決が残っているか
-3. 推し量った結果と根拠を伝え、**「フェーズ X から進めてよいですか」とユーザーに確かめる**。ユーザーが別のフェーズを指定したら、そちらに従う。始める前なら、版(上の「版の選び方」)も一緒に確かめる。ライト版に決まったら、ここからは [reference/light.md](/.claude/skills/design/reference/light.md) で進める
-4. 確かめられたら、そのフェーズの手順を読んで進める。各段の結果は、1つの最終仕様(`spec.md`)にまとめていく
-5. フェーズの完了条件をすべて満たすまで、次のフェーズへ進まない。満たしたら、**ユーザーに確かめずに次のフェーズへ進む**
-   - 途中で出た未決は `QA.md` に起こし、推奨案を「仮」として載せたまま進める
-   - 次のどれかに当たったら止まる: 次のフェーズの完了条件が、ユーザーの答え(`QA.md` の未決)が無いと満たせない / フェーズ8(受け入れ基準)を終えた / 最後のフェーズを終えた
-   - 止まる時は、`docs/workspace.md` の「Driveへの置き方」で Drive に揃え、ビューアのURLと、止まるまでに進めたフェーズの結果を短く伝えてから、未決を聞く(「質問の進め方」)
-6. 設計を見せる時は、ビューアのURLを渡す(上の「作業フォルダと読むもの」)
-7. 最後のフェーズ(テストの方針・計画 `test.md`)まで終わったら、イシューへの反映をどうするかを、ユーザーに確かめる。テストケースは `test-cases` で作る
-   - `issue-handler` から来た時は、どのフェーズまで行うか・イシューへのコメントは `issue-handler/SKILL.md` に従う
-8. 会話が圧縮された時は、成果物のファイルを読み直して、今のフェーズを推し量り直す(2〜3 をもう一度行う)
+1. イシュー番号と、どのリポジトリかを確かめ、イシューを読む
+2. `<作業フォルダ>` の**ファイルの状況を読んで**、どのフェーズまで進んだかを推し量る。どのファイルがあるか、各ファイルがそのフェーズの「完了条件」を満たしているか、`QA.md` に未決が残っているかを合わせて判断する
+3. 推し量った結果と根拠を伝え、**「フェーズ X から進めてよいですか」とユーザーに確かめる**(始める前なら版も)。ユーザーが別のフェーズを指定したら従う。ライト版に決まったら、ここからは `design/reference/light.md` で進める
+4. そのフェーズの手順を読んで進める。各段の結果は、1つの最終仕様(`spec.md`)にまとめていく
+5. 完了条件をすべて満たすまで次へ進まない。満たしたら、**ユーザーに確かめずに次のフェーズへ進む**
+   - 途中で出た未決は `QA.md` に起こし(書式は [reference/questions.md](/.claude/skills/design/reference/questions.md))、推奨案を「仮」として載せたまま進める
+   - 止まるのは: 次のフェーズの完了条件が `QA.md` の未決の答え無しに満たせない / フェーズ6(受け入れ基準)を終えた / 最後のフェーズを終えた
+   - 止まる時は、`docs/workspace.md` の「Driveへの置き方」で Drive に揃え、ビューアのURLと進めたフェーズの結果を短く伝えてから、未決を聞く
+6. 最後のフェーズ(`test.md`)まで終わったら、イシューへの反映をどうするかをユーザーに確かめる。テストケースは `test-cases` で作る。`issue-handler` から来た時は、どこまで行うか・イシューへのコメントは `issue-handler/SKILL.md` に従う
+7. 会話が圧縮された時は、成果物を読み直して2〜3をもう一度行う
 
 ## 4. フェーズ
 
 | # | 手順 | やること | 成果物 |
 |---|--------|----------|--------|
-| 1 | [01-issue-review.md](/.claude/skills/design/reference/01-issue-review.md) | 本文・コメント・リンクされたPRやイシューを読み、決まったことと未決を分ける | `index.md` |
-| 2 | [02-requirements.md](/.claude/skills/design/reference/02-requirements.md) | 何を・誰が・なぜ。イシューの事実と自分の解釈を分ける。考慮すべき観点の要否を判定する | `search/NN_requirements.md` |
-| 3 | [03-related.md](/.claude/skills/design/reference/03-related.md) | 影響しうる画面・API・データ・処理と、類似機能を、関係するリポジトリから洗い出す | `search/NN_related.md` |
-| 4 | [04-current-spec.md](/.claude/skills/design/reference/04-current-spec.md) | 今の実装が条件ごとにどう動くかを表にする。埋まらないセルはコードを追って確かめる | `search/NN_<slug>.md` |
-| 5 | [05-change-spec.md](/.claude/skills/design/reference/05-change-spec.md) | 既存の仕様の表と同じ軸で、変更後の動きを並べる(差分がひと目で分かるように) | `spec/NN_<slug>.md` |
-| — | 設計のレビュー([review/SKILL.md](/.claude/skills/design/review/SKILL.md)) | フェーズ5・7・9・10 を書き終えた時に当てる。読むだけで、指摘を返す | 指摘(成果物は直さない) |
-| 6 | [06-questions.md](/.claude/skills/design/reference/06-questions.md) | 決める人への質問として書く(選択肢・推奨案・影響つき)。未決が出た時点で行う | `QA.md`(未決がある間だけ) |
-| 7 | [07-final.md](/.claude/skills/design/reference/07-final.md) | 変更仕様をまとめて、最終仕様にする | `spec.md` |
-| 8 | [08-acceptance.md](/.claude/skills/design/reference/08-acceptance.md) | 設計が確定(仮・未決が0件)した後に、実装後の確認の条件を書く | `acceptance.md` |
-| 9 | [09-implementation-plan.md](/.claude/skills/design/reference/09-implementation-plan.md) | 実装の方針・計画(データ構造の変更、手を加える機能、データの流れ、画面の文言、作業の分割)を、下書き(根拠・調査つき)から、決まったことだけにまとめる | `impl/NN_<slug>.md`、`impl.md` |
-| 10 | [10-test-plan.md](/.claude/skills/design/reference/10-test-plan.md) | 受け入れ基準を、どの層・手段・担当で確かめるかという、テストの方針・計画を書く | `test/NN_<slug>.md`、`test.md` |
+| 1 | [01-issue-and-requirements.md](/.claude/skills/design/reference/01-issue-and-requirements.md) | イシューを読み決まったことと未決を分ける。何を・誰が・なぜを、事実と解釈を分けて書き、考慮すべき観点の要否を判定する | `index.md`、`search/NN_requirements.md` |
+| 2 | [02-related.md](/.claude/skills/design/reference/02-related.md) | 影響しうる画面・API・データ・処理と、類似機能を洗い出す | `search/NN_related.md` |
+| 3 | [03-current-spec.md](/.claude/skills/design/reference/03-current-spec.md) | 今の実装が条件ごとにどう動くかを表にする | `search/NN_<slug>.md` |
+| 4 | [04-change-spec.md](/.claude/skills/design/reference/04-change-spec.md) | 既存の仕様の表と同じ軸で、変更後の動きを並べる | `spec/NN_<slug>.md` |
+| 5 | [05-final.md](/.claude/skills/design/reference/05-final.md) | 変更仕様をまとめて、最終仕様にする | `spec.md` |
+| 6 | [06-acceptance.md](/.claude/skills/design/reference/06-acceptance.md) | 設計が確定(仮・未決が0件)した後に、実装後の確認の条件を書く | `acceptance.md` |
+| 7 | [07-implementation-plan.md](/.claude/skills/design/reference/07-implementation-plan.md) | 実装の方針・計画を、下書きから決まったことだけにまとめる | `impl/NN_<slug>.md`、`impl.md` |
+| 8 | [08-test-plan.md](/.claude/skills/design/reference/08-test-plan.md) | 受け入れ基準を、どの層・手段・担当で確かめるかを書く | `test/NN_<slug>.md`、`test.md` |
+
+- 設計のレビュー([review/SKILL.md](/.claude/skills/design/review/SKILL.md))は、フェーズ4・5・7・8 を書き終えた時に当てる(読むだけで、指摘を返す)
+- 未決の質問(`QA.md`)は、どのフェーズでも見つけた時点で起こす([reference/questions.md](/.claude/skills/design/reference/questions.md))
 
 ## 5. 全フェーズ共通の決まり(ライト版で違うことは `design/reference/light.md`)
 
@@ -90,21 +83,22 @@ dev-workbench の場所(以下 `<dev-workbench>`): `${CLAUDE_SKILL_DIR}/../../..
 - 既存の仕様は、実装を読んで確かめた事実だけを書く。コードで確かめられないものは「未確認」と書き、推し量って埋めない
 - 未確認のことは、確定した文書(`spec.md`・`impl.md`・`test.md`・`acceptance.md`)に書かず、QA.md に起こす(推奨案つき)
 - 未決を確定として書かない。推奨案は「仮」と書いて該当する行に載せ、QA.md に残す。仮が残る間は、実装に入ってよいとしない
-- 「できないこと」「正常系以外の動き」を書き漏らさない(正常系だけの仕様は現場で事故になる)。`search/`・`spec/`・`acceptance.md` では先に書く
+- 「できないこと」「正常系以外の動き」を書き漏らさない。`search/`・`spec/`・`acceptance.md` では先に書く
 - すでに確定したデータや、利用者がすでに受け取った結果は変えない。扱いは [viewpoints/existing-data.md](/.claude/skills/design/reference/viewpoints/existing-data.md)
 - `spec.md`・`impl.md`・`test.md` は、ほかの成果物(`search/`・`spec/`・`impl/`・`test/`・`QA.md`)を参照せず、1ファイルで完結させる。参照は QA.md → 下書きの一方通行で、下書きや確定した文書から QA の ID や QA.md を参照しない
 - 下書きのファイル名は `NN_<slug>.md`。NN はそのフォルダの中で作った順の連番、slug は英小文字とハイフン。連番(NN・QA の Q01・受け入れ基準の AC01)の欠番は使い直さない
 - 画面の変更が大きい時は、画面イメージ(SVG など)を `images/` に作り、`spec.md` に相対パスで埋め込む(`![一覧の画面](images/list.svg)`)
+- 詰め漏れの観点([viewpoints/completeness.md](/.claude/skills/design/reference/viewpoints/completeness.md))で確かめながら書く
 
 ### ひな形の使い方
-ひな形は `design/templates/`。フル版とライト版で同じひな形を使う(書き方をぶれさせないため)。
+ひな形は `design/templates/`。フル版とライト版で同じひな形を使う。
 - 角かっこ `<>` と、`> 書き方:` で始まる引用の説明を、実際の中身に置き換える。説明の引用は、最後に消す
-- 各ひな形の冒頭に「いつも書く節」を挙げてある。ほかの節は、変更に関係する時だけ書き、関係しなければ見出しごと消す(「該当なし」と書かない)。いつも書く節の中身が無い時は「なし(理由)」と書く
+- 各ひな形の冒頭の「いつも書く節」のほかは、変更に関係する時だけ書き、関係しなければ見出しごと消す(「該当なし」と書かない)。いつも書く節の中身が無い時は「なし(理由)」と書く
 - 表の列は中身に合わせて変えてよい。変えてはいけない表(スクリプトが読むもの)は、そのひな形の `> 書き方:` に書いてある
-- HTML(`<!-- -->` のコメントやタグ)は書かない。ビューアでは文字のまま出る(`docs/design-folder.md`)
+- HTML(`<!-- -->` のコメントやタグ)は書かない。ビューアでは文字のまま出る
 
 ### 名前で書く
-- 確定した文書では、①②③・A/B などの記号だけで指さず、名前(例: 「差し戻し」「変更手続きの依頼」)で書く。記号や略称(N・Y など)を使う時は、初めに意味を書く
+- 確定した文書では、①②③・A/B などの記号だけで指さず、名前(例: 「差し戻し」「変更手続きの依頼」)で書く。記号や略称を使う時は、初めに意味を書く
 - 同じものは、文書をまたいで同じ名前で書く(画面の名前・機能の名前・用語)
 
 ### 文書ごとに、コードの内容をどこまで書くか
@@ -129,7 +123,7 @@ dev-workbench の場所(以下 `<dev-workbench>`): `${CLAUDE_SKILL_DIR}/../../..
 
 ### 実行してよいこと・いけないこと
 - 実装しない。コードとDBは読むだけ
-- データを書き換える操作は実行しない(登録・更新・削除のAPI、計算やバッチの実行、マイグレーション、外へ送る処理など)。調べるのは、読み取りの操作とコードを読むことまで。各リポジトリの `CLAUDE.md` に、実行してはいけない操作が書いてあれば従う
+- データを書き換える操作は実行しない(登録・更新・削除のAPI、計算やバッチの実行、マイグレーション、外へ送る処理など)。各リポジトリの `CLAUDE.md` に、実行してはいけない操作が書いてあれば従う
 - イシューへのコメント・本文の更新は、外への公開にあたるので、ユーザーに確かめてから行う
 
 ### 質問の進め方
@@ -137,9 +131,5 @@ dev-workbench の場所(以下 `<dev-workbench>`): `${CLAUDE_SKILL_DIR}/../../..
 - ユーザーの提案を、勝手に確定として扱わない。確定してよいかを確かめる
 - 決まったことは、先に成果物へ反映してから、QA.md の項目を消す
 
-### 詰め漏れをなくす
-- 書く時も、詰め漏れの観点([viewpoints/completeness.md](/.claude/skills/design/reference/viewpoints/completeness.md))で確かめる
-
-### 各フェーズの共通の約束
-- 例外のケースは、各フェーズの手順の末尾の「例外のケース」に書いてある。あてはまった時に読む
-- 考慮すべき観点の読み物は `design/reference/viewpoints/`、ひな形は `design/templates/` にある
+### 例外のケース
+- 各フェーズの手順の末尾の「例外のケース」に書いてある。あてはまった時に読む

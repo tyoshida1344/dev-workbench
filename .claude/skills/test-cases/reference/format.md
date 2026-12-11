@@ -28,7 +28,6 @@
       manifest.json               正本(build-manifest.mjs --out)。テストを行うと結果と動画・画像が足される
 ```
 
-- 種別のファイルは、項目の無い種別なら作らない(`plan.json` の `notes` に「単体: 該当なし(理由)」と残す)
 - ひな形は [../templates/cases/](/.claude/skills/test-cases/templates/cases/)。フォルダごと写して使う
 - `cases/` の中の下書きは、「なぜこの項目が無いか」を追える**証跡**。正本を作ったあとも消さない
 
@@ -57,7 +56,7 @@
 | spec.md の節 | `basis`(`spec.md の <節>`) |
 | (いつも) | `priority` は `high`、`review`(★ 見てほしい)は `true`。`scenario` と流れは付かない |
 
-- `test.md` の AC と手段の表(列「AC」「手段」)で、手段が「自動」で始まる AC は、項目にも要件にもしない。正本の `notes` に「自動のテストで確かめるので項目にしない受け入れ基準: …」と残る
+- `test.md` の AC と手段の表(列「AC」「手段」)で、手段が「自動」で始まる AC は、項目にも要件にもしない(`test.md` が無ければ、すべての AC が項目になる)。正本の `notes` に「自動のテストで確かめるので項目にしない受け入れ基準: …」と残る
 - `plan.json` が無い、または `title` が無い時は、`acceptance.md` の最初の `#` 見出し(`受け入れ基準:` の後ろ)を見出しにする
 - AC の表が1つも無い `acceptance.md`(表の形になる前の、チェックリストの書き方)は読まない。注意を出して、今までどおり `plan.json` の `requirements` と `cases/acceptance.json` で作る(作業途中のフォルダを止めないため)
 - 表の形の誤り(ID の形・空のセル・`acceptance.md` と `test.md` の AC の食い違い)は、`check-cases.mjs` がエラーにする(`--file` の時は出さない)。表の形は、設計のひな形(`design/templates/acceptance.md`・`test.md`)が正本
@@ -65,7 +64,7 @@
 
 ## 00-cases.md(対応表)
 
-項目を作ったら、どこから拾ったかと項目の対応を `cases/00-cases.md` に書き、`plan.json` の `attachments` で正本に添える(ひな形が添えてある)。ビューアで「何をもとに、何を確かめたか」を追えるようにするため。
+項目を作ったら、どこから拾ったかと項目の対応・行わない項目にしたもの・確かめないことを `cases/00-cases.md` に書き、`plan.json` の `attachments` で正本に添える(ひな形が添えてある)。ビューアで「何をもとに、何を確かめたか」を追えるようにするため。
 テストケースを作らない受入確認(`test-run/evidence/`)でも、同じ形でエビデンスのフォルダに置く。
 
 ```markdown
@@ -138,7 +137,7 @@
 | `scenario` | `normal` / `error` / `boundary`(任意)。分け方は [writing.md](/.claude/skills/test-cases/reference/writing.md)「正常系・異常系・境界と流れ」。正本にそのまま写る |
 | `requirement` | 満たす要件の `id`(`R1`、または `["R1", "R2"]`)。**受け入れは必須、ほかの種別には付けない** |
 | `noScreen` | 画面で確かめられない理由(結合・回帰・受け入れだけ)。手順にコマンドを置くなら必須([writing.md](/.claude/skills/test-cases/reference/writing.md)「画面ベースの原則」)。正本では `note` に「画面で確かめられない理由: …」として出る |
-| `duplicateOf` | ほかの項目で確かめられるので行わない時、その項目の `id`。証跡では打ち消し線で出て、正本には入らない。行う側は、**階層が同じか上で、自身が `duplicateOf` を持たない項目**(`test-cases/SKILL.md` 5節) |
+| `duplicateOf` | ほかの項目で確かめられるので行わない時、その項目の `id`。証跡では打ち消し線で出て、正本には入らない。行う側は、**階層が同じか上で、自身が `duplicateOf` を持たない項目**(`test-cases/reference/flow.md` 5節) |
 
 - 下書きには `result`・`checks`・`video`・`image` を書かない(結果は正本に書く)
 - `review`(★ 見てほしい)も書かない。組み立てが、受け入れの行う項目と、元に受け入れの項目を持つ統合した項目に付ける

@@ -6,8 +6,7 @@
 **やり直す項目は、それらを外して未実施に戻す。** 前の結果は消さずに残す。
 ケースを新しく作るのは `test-cases`、やり直す項目を行うのは `test-run` の本体。
 
-- 欄の意味: [docs/evidence-manifest.md](/docs/evidence-manifest.md)、下書きと正本の作り方とコマンド: `test-cases/reference/format.md`
-- 作業フォルダ・環境変数・ビューアのURL: [docs/workspace.md](/docs/workspace.md)(`DEV_WORKBENCH_DOCS` が空なら止めて聞く)
+欄の意味は [docs/evidence-manifest.md](/docs/evidence-manifest.md)、下書きと正本の作り方とコマンドは `test-cases/reference/format.md`、作業フォルダ・ビューアのURLは [docs/workspace.md](/docs/workspace.md)。
 
 ## 決まり
 
@@ -19,9 +18,9 @@
 
 ### 同じ回の中での撮り直し
 
-ユーザーに渡す前の、同じ回の中で撮り損ねた項目を撮り直す時と、受入確認のまとめ(`test-run/evidence/`)で直してから撮り直す時だけは、同じフォルダの中で直してよい。前のものは消さずに残す(期待どおりでなかったことも記録になる)。
+ユーザーに渡す前の同じ回の中で撮り損ねた項目と、受入確認のまとめ(`test-run/evidence/`)で直してから撮り直す時だけは、同じフォルダの中で直してよい。前のものは消さずに残す(期待どおりでなかったことも記録になる)。
 
-- 前のファイルを `<元の名前>-before.<拡張子>` に名前を変え(ファイル名の決まりは `test-run/SKILL.md` の「エビデンスを撮る」)、`attachments` に `{ "title": "<id> 修正前(<前の結果と、わけ>)", "file": "<元の名前>-before.png" }` で載せる
+- 前のファイルを `<元の名前>-before.<拡張子>` に名前を変え、`attachments` に `{ "title": "<id> 修正前(<前の結果と、わけ>)", "file": "<元の名前>-before.png" }` で載せる
 - その項目の `result`・`checks`・`video` / `image` を外して未実施に戻し、[test-run](/.claude/skills/test-run/SKILL.md) で行い直す
 - ケースの中身(`title`・`given`・`steps`・`expect`)を直す時は、この形にしない(新しいフォルダを作る)
 
@@ -40,7 +39,7 @@ git diff <前の正本の source.commit>..HEAD
    - 期待する結果・前提・手順を直した項目(直した中身で行い直さないと判定できない)
    - 前の結果が `ng` / `partial` で、直したことで結果が変わりうる項目
    - 迷うものは、**ユーザーに聞く**(外すと見落とし、付けすぎると実施する人の負担になる)
-3. ケースの中身を直す指摘なら、作業フォルダの下書き(`cases/<kind>.json`)の該当の項目を、**同じ id のまま**直す(`test-cases/reference/writing.md` に従う)。受け入れの項目が設計の `acceptance.md` から作られている時(id が `AC01` など)は、`acceptance.md` の行を同じ ID のまま直す(設計の文書を直すので、`design/reference/11-feedback-from-impl.md` に沿う)。足す項目は節の末尾に足し、`order.json` に入れる。直したら `check-cases.mjs <作業フォルダ>` で確かめる
+3. ケースの中身を直す指摘なら、作業フォルダの下書き(`cases/<kind>.json`)の該当の項目を、**同じ id のまま**直す(`test-cases/reference/writing.md` に従う)。受け入れの項目が設計の `acceptance.md` から作られている時(id が `AC01` など)は、`acceptance.md` の行を同じ ID のまま直す(設計の文書を直すので、`design/reference/feedback-from-impl.md` に沿う)。足す項目は節の末尾に足し、`order.json` に入れる。直したら `check-cases.mjs <作業フォルダ>` で確かめる
 
 4. `cases/plan.json` の `source.commit` を、これから確かめるコミットにする
 5. 新しいフォルダを作る。前のフォルダの結果を、やり直さない項目にだけ写す(この手順に固有の引数は `--results-from` と `--redo`)
@@ -64,7 +63,5 @@ node "<dev-workbench>/.claude/skills/test-cases/scripts/build-manifest.mjs" <作
 
 ## 気をつけること
 
-- 前のフォルダの `manifest.json` や動画・画像を消したり、書き換えたりしない(手順の「同じ回の中での撮り直し」を除く)
-- 写したファイルは、前のフォルダのものと同じ中身。新しいフォルダで撮り直したものだけが新しい
 - 前のフォルダに結果があるのに、正本を `--force` で上書きしない(結果が消える)
 - やり直しをくり返す時は、**一番新しいフォルダ**を `--results-from` に渡す

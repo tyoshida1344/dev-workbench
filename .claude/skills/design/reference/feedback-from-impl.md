@@ -1,6 +1,6 @@
 # 実装からの反映
 
-作業フォルダ(`<作業フォルダ>`)の場所と共通の決まりは [SKILL.md](/.claude/skills/design/SKILL.md)にある。
+読む時: `design/SKILL.md` の振り分け、`issue-handler/reference/design-flow.md`、`test-run/retest/SKILL.md` から、実装中に決めた・変えたことを設計に返す時。`<作業フォルダ>` と全フェーズ共通の決まりは `design/SKILL.md`。
 
 実装の担当から、実装中に決めた・変えたことの報告を受けたら、次のように分けて成果物に反映する。
 
