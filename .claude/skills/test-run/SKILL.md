@@ -18,6 +18,7 @@ dev-workbench の場所(以下 `<dev-workbench>`): `${CLAUDE_SKILL_DIR}/../../..
 | テストケースを作っていない PR の受入確認をまとめる | 受入確認のまとめ([evidence/SKILL.md](/.claude/skills/test-run/evidence/SKILL.md)) |
 | テストケースを作る | `test-cases` スキル |
 | 撮る(撮る前に読む) | 撮り方([reference/capture.md](/.claude/skills/test-run/reference/capture.md)) |
+| 音が鳴る項目を撮る | 音の鳴る項目の撮り方([reference/audio.md](/.claude/skills/test-run/reference/audio.md)) |
 | 結果を書く(書く前に読む) | 記録の仕方([reference/record.md](/.claude/skills/test-run/reference/record.md)) |
 | ログインの画面になった・画面が止まった・ダイアログを閉じられない | ログインと止まった時([reference/blocked.md](/.claude/skills/test-run/reference/blocked.md)) |
 | 期待する結果の外の問題に気づいた(見るものは「行う」) | 期待する結果の外の問題([reference/qa.md](/.claude/skills/test-run/reference/qa.md)) |
