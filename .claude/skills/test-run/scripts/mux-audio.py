@@ -4,10 +4,12 @@
 
 <撮ったフォルダ> の <名前>.webm(映像)に、<名前>.audio/ の録音(0.webm, 1.webm, ... と offsets.json)を重ねて、
 <書き出すフォルダ>/<名前>.webm に書く。名前を省くと、.audio/ のある動画をすべて。
+何も鳴らなかった動画は、音のトラックを付けずに元の動画をそのまま写す。
 offsets.json は、録音ごとの録り始めの時刻(動画の頭からの秒)の配列。
 要るもの: PyAV と NumPy(pip install av numpy)。
 """
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -58,6 +60,12 @@ def mux(video: Path, adir: Path, dst: Path):
     vin = inp.streams.video[0]
     seconds = float(inp.duration / av.time_base) if inp.duration else float(vin.duration * vin.time_base)
     track, clips = track_for(seconds, adir)
+    if not np.any(track):
+        # 何も鳴らなかった: 無音の音のトラックを付けず、元の動画をそのまま使う
+        inp.close()
+        shutil.copyfile(video, dst)
+        print(f"{dst.stem}: 長さ {seconds:.2f}s、録音 {clips} 本、音なし(元の動画をそのまま写した)")
+        return
 
     out = av.open(str(dst), "w", format="webm")
     vout = out.add_stream_from_template(vin)
