@@ -318,7 +318,7 @@ if (manifestDir && expected) {
       const shape = manifest => (manifest.sections ?? []).map(section => `${section.flow === true ? '(流れ) ' : ''}${section.title}: ${(section.items ?? []).map(item => item.id).join(', ')}`)
       const want = shape(expected)
       const have = shape(current)
-      if (want.join('\n') !== have.join('\n')) fail(path, '節と項目の並び(流れかどうかも)が、今の下書きと違います。結果が無ければ build-manifest.mjs で作り直し、結果があれば やり直し(`test-run/retest/`) の手順で新しいフォルダに作ります')
+      if (want.join('\n') !== have.join('\n')) fail(path, '節と項目の並び(流れかどうかも)が、今の下書きと違います。結果が無ければ build-manifest.mjs で作り直し、結果があれば やり直し(`test-run/retest/`) の手順で同じフォルダに作り直します')
       const currentItems = new Map((current.sections ?? []).flatMap(section => section.items ?? []).map(item => [item.id, item]))
       for (const item of expected.sections.flatMap(section => section.items)) {
         const found = currentItems.get(item.id)

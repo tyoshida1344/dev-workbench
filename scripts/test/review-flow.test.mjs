@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
@@ -162,13 +162,11 @@ test('前の結果を引き継ぐ時、★ と scenario の違いはやり直し
       item.result = 'ok'
     }
     before.summary = { ok: items(before).length, partial: 0, ng: 0 }
-    const old = join(dir, 'evidence', 'old')
-    mkdirSync(old, { recursive: true })
-    writeFileSync(join(old, 'manifest.json'), JSON.stringify(before))
+    const next = join(dir, 'evidence', 'x')
+    writeFileSync(join(next, 'manifest.json'), JSON.stringify(before))
     // 下書きで scenario を書き足しても、やり直しを求めずに引き継げる
     writeFileSync(join(dir, 'cases', 'integration.json'), integration.replace('"title":"保存の知らせが出る",', '"title":"保存の知らせが出る","scenario":"normal",'))
-    const next = join(dir, 'evidence', 'new')
-    const carried = run('build-manifest.mjs', [dir, '--out', next, '--results-from', old])
+    const carried = run('build-manifest.mjs', [dir, '--out', next, '--retest'])
     assert.equal(carried.status, 0, carried.out)
     const manifest = JSON.parse(readFileSync(join(next, 'manifest.json'), 'utf8'))
     assert.equal(byId(manifest, 'AC01').result, 'ok')
@@ -190,13 +188,71 @@ test('前の結果を引き継ぐ時、確かめる中身(前提)が変わった
   try {
     const before = build(dir)
     for (const item of items(before)) item.result = 'ok'
-    const old = join(dir, 'evidence', 'old')
-    mkdirSync(old, { recursive: true })
-    writeFileSync(join(old, 'manifest.json'), JSON.stringify(before))
+    const out = join(dir, 'evidence', 'x')
+    writeFileSync(join(out, 'manifest.json'), JSON.stringify(before))
     writeFileSync(join(dir, 'cases', 'integration.json'), integration.replace('"given":"名前が入っている"', '"given":"名前が2文字入っている"'))
-    const carried = run('build-manifest.mjs', [dir, '--out', join(dir, 'evidence', 'new'), '--results-from', old])
+    const carried = run('build-manifest.mjs', [dir, '--out', out, '--retest'])
     assert.equal(carried.status, 1, carried.out)
     assert.match(carried.out, /中身が前回と変わった項目は、やり直しが要ります。--redo に足します: tc02-02/)
+  }
+  finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('再テストは同じフォルダに作り直す: やり直す項目だけ未実施に戻し、要らなくなったファイルを消し、実施の記録を残す', () => {
+  const dir = workspace({ 'acceptance.md': ACCEPTANCE, 'cases/integration.json': integration })
+  try {
+    const out = join(dir, 'evidence', 'x')
+    const before = build(dir)
+    for (const item of items(before)) {
+      item.result = 'ok'
+      item.checks = [`○ ${item.id}`]
+      item.video = `${item.id}.webm`
+      writeFileSync(join(out, item.video), 'v')
+    }
+    before.attachments = [{ title: 'AC01 修正前(ng)', file: 'AC01-before.webm' }, { title: 'ログ', file: 'log.txt' }]
+    for (const { file } of before.attachments) writeFileSync(join(out, file), 'a')
+    before.recordedAt = '2026-12-01'
+    before.notes = [...(before.notes ?? []), '実施 2026-12-01(Claude、localhost:3000): 全件']
+    before.summary = { ok: items(before).length, partial: 0, ng: 0 }
+    writeFileSync(join(out, 'manifest.json'), JSON.stringify(before))
+
+    // 結果のある正本は、--retest が無ければ上書きしない。--redo だけでも止まる
+    const refused = run('build-manifest.mjs', [dir, '--out', out])
+    assert.equal(refused.status, 1, refused.out)
+    assert.match(refused.out, /--retest --redo/)
+    assert.equal(run('build-manifest.mjs', [dir, '--out', out, '--redo', 'AC01']).status, 1)
+    assert.equal(run('build-manifest.mjs', [dir, '--out', out, '--retest', '--redo', 'AC99']).status, 1)
+
+    const redone = run('build-manifest.mjs', [dir, '--out', out, '--retest', '--redo', 'AC01'])
+    assert.equal(redone.status, 0, redone.out)
+    assert.match(redone.out, /消したファイル[^\n]*AC01\.webm, AC01-before\.webm/)
+    const manifest = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'))
+    const redo = byId(manifest, 'AC01')
+    assert.equal(redo.result, undefined)
+    assert.equal(redo.video, undefined)
+    assert.equal(redo.checks, undefined)
+    assert.equal(byId(manifest, 'AC02').result, 'ok')
+    assert.deepEqual(byId(manifest, 'AC02').checks, ['○ AC02'])
+    assert.equal(byId(manifest, 'AC02').video, 'AC02.webm')
+    assert.deepEqual(manifest.attachments, [{ title: 'ログ', file: 'log.txt' }])
+    assert.equal(existsSync(join(out, 'AC01.webm')), false)
+    assert.equal(existsSync(join(out, 'AC01-before.webm')), false)
+    assert.equal(existsSync(join(out, 'AC02.webm')), true)
+    assert.equal(existsSync(join(out, 'log.txt')), true)
+    assert.equal(manifest.recordedAt, '2026-12-01')
+    assert.ok(manifest.notes.includes('実施 2026-12-01(Claude、localhost:3000): 全件'))
+    assert.match(manifest.notes.at(-1), /^再テスト \d{4}-\d{2}-\d{2}: やり直す項目 AC01。ほかの 4 件は前の結果のまま$/)
+    assert.equal(manifest.summary.ok, 4)
+    assert.equal(run('check-cases.mjs', [dir, '--manifest', out]).status, 0)
+
+    // くり返しても、実施と再テストの記録は重ならずに残る
+    const again = run('build-manifest.mjs', [dir, '--out', out, '--retest', '--redo', 'AC02'])
+    assert.equal(again.status, 0, again.out)
+    const next = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'))
+    assert.equal(next.notes.filter(note => note.startsWith('再テスト ')).length, 2)
+    assert.equal(next.notes.filter(note => note.startsWith('実施 ')).length, 1)
   }
   finally {
     rmSync(dir, { recursive: true, force: true })

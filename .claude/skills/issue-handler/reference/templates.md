@@ -61,5 +61,6 @@ EOF
   - その下に、★ の無い項目の数と結果を「ほか M 項目(✓a / !b / ✕c)はビューアで」の1行で書く(M が 0 なら書かない。Evidence の「全 N 項目」とは別の数)
   - 正常系・異常系・境界と流れは、Test plan には出さない
 - Evidence: ビューアのURLと件数。`partial` / `ng` と未実施の項目があれば、番号とわけを1行ずつ。設計の流れで進めた時は、設計ビューアのURLも添える
+- PR を作った後に再テストした時は、件数・Test plan のチェック・`partial` / `ng` の行を直す。ビューアのURLは変えない([docs/workspace.md](/docs/workspace.md) の「ビューアで開く」)
 - 直しきれなかったセルフレビューの指摘があれば、節を足して書く
 - 複数のイシューをまとめた時は `issue-handler/reference/multiple-issues.md`
