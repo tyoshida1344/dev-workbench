@@ -205,7 +205,7 @@
 
 ## 正本と証跡を作る
 
-テストケースとエビデンスで使うコマンドの一覧。各手順はここを指し、その手順に固有の引数(やり直しの `--results-from` など)だけを手順に書く。
+テストケースとエビデンスで使うコマンドの一覧。各手順はここを指し、その手順に固有の引数(やり直しの `--retest` など)だけを手順に書く。
 
 ```
 node "<dev-workbench>/.claude/skills/test-cases/scripts/check-cases.mjs" <作業フォルダ>
@@ -224,7 +224,7 @@ node "<dev-workbench>/scripts/check-manifest.mjs" <エビデンスのフォル�
 | `build-manifest.mjs … --trail` | 証跡。下書きの全件を種別の順に並べ、`duplicateOf` の付いた項目も打ち消し線で残したもの。`cases/manifest.json` に書く。ビューアで `cases/` のフォルダを開くと見られる(重なりの判断をレビューする時に使う) |
 | `check-manifest.mjs <フォルダ>` | `manifest.json` の形そのもの。ファイル名の綴り・拡張子・`summary` の数・使っていないファイル |
 
-- 正本のフォルダに結果のある `manifest.json` があると、上書きしない(テストの結果を消さないため)。やり直しは [やり直し(`test-run/retest/`)](/.claude/skills/test-run/retest/SKILL.md) の手順で、新しいフォルダに作る
+- 正本のフォルダに結果のある `manifest.json` があると、上書きしない(テストの結果を消さないため)。やり直しは [やり直し(`test-run/retest/`)](/.claude/skills/test-run/retest/SKILL.md) の手順で、同じフォルダに `--retest` で作り直す(ビューアのURLを変えないため、新しいフォルダは作らない)
 - 下書きを直したら、正本を作り直す(結果がまだ無い時)。そのあと `--manifest` で合っているかを確かめる
 
 ### 正本で変わること

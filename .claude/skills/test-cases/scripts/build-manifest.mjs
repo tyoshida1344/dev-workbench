@@ -4,12 +4,12 @@
 //       正本。重なり(duplicateOf)を除き、cases/order.json の順(無ければ種別の順)に並べた、未実施の項目
 //   node build-manifest.mjs <作業フォルダ> --trail
 //       証跡。下書きの全件を種別の順に並べ、重なりも打ち消し線で残したものを cases/manifest.json に書く
-//   node build-manifest.mjs <作業フォルダ> --out <新しいフォルダ> --results-from <前のフォルダ> --redo <id>,<id>
-//       再テスト。前のフォルダの結果を、やり直さない項目にだけ写す(前のフォルダは変えない)
+//   node build-manifest.mjs <作業フォルダ> --out <正本のフォルダ> --retest --redo <id>,<id>
+//       再テスト。同じフォルダの正本を作り直し、やり直さない項目の結果を引き継ぐ(ビューアのURLを変えないため)
 // 形は ../reference/format.md。Node だけで動く(外のものを読み込まない)。
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const SCHEMA = 'dev-workbench/evidence@1'
@@ -349,41 +349,64 @@ export function buildManifest({ plan, files, order }, { trail = false } = {}) {
   return manifest
 }
 
-/** 前のフォルダの結果を、やり直さない項目にだけ写す。前のフォルダは変えない */
-function carryOver(manifest, fromDir, outDir, redo) {
-  if (resolve(fromDir) === resolve(outDir)) throw new Error('--results-from には --out と別のフォルダを指定します(前の結果をそのまま残すため)')
-  const old = readJson(join(fromDir, 'manifest.json'))
+const today = () => {
+  const now = new Date()
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(part => String(part).padStart(2, '0')).join('-')
+}
+
+/**
+ * 同じフォルダの前の正本から、やり直さない項目の結果を引き継ぐ。やり直す項目の結果は外す(未実施に戻す)。
+ * 前の正本が指していて、新しい正本が指さないファイル(やり直す項目の動画・画像と添付)は消し、消した名前を返す
+ */
+function carryOver(manifest, outDir, redo) {
+  const path = join(outDir, 'manifest.json')
+  if (!existsSync(path)) throw new Error(`${path} がありません。--retest は、結果を書いた正本のフォルダに使います`)
+  const old = readJson(path)
   const oldItems = new Map((old.sections ?? []).flatMap(section => section.items ?? []).map(item => [String(item.id), item]))
   const items = manifest.sections.flatMap(section => section.items)
   const ids = new Set(items.map(item => item.id))
-  for (const id of redo) if (!ids.has(id)) throw new Error(`--redo の ${id} が、新しいテストケースにありません`)
+  for (const id of redo) if (!ids.has(id)) throw new Error(`--redo の ${id} が、今のテストケースにありません`)
 
   const carried = items.filter(item => !redo.has(item.id) && oldItems.get(item.id)?.result !== undefined)
   const changed = carried.filter(item => caseView(oldItems.get(item.id), { content: true }) !== caseView(item, { content: true })).map(item => item.id)
   if (changed.length) throw new Error(`中身が前回と変わった項目は、やり直しが要ります。--redo に足します: ${changed.join(', ')}`)
 
-  const copy = file => {
-    const source = join(fromDir, file)
-    if (!existsSync(source)) throw new Error(`${source} がありません`)
-    if (!existsSync(join(outDir, file))) copyFileSync(source, join(outDir, file))
+  const keep = file => {
+    if (!existsSync(join(outDir, file))) throw new Error(`${join(outDir, file)} がありません(引き継ぐ項目のファイル)`)
   }
   for (const item of carried) {
     const was = oldItems.get(item.id)
     for (const key of RESULT_FIELDS) if (was[key] !== undefined) item[key] = was[key]
-    for (const file of [item.video, item.image]) if (file) copy(file)
+    for (const file of [item.video, item.image]) if (file) keep(file)
   }
-  // 項目ごとの添付は、title を項目の id で始める決まり。やり直す項目のものは写さない
+  // 項目ごとの添付は、title を項目の id で始める決まり。やり直す項目のものは引き継がない
   const forRedo = title => [...redo].some(id => title === id || title.startsWith(`${id} `))
   for (const attachment of old.attachments ?? []) {
     if (forRedo(String(attachment.title ?? ''))) continue
     if ((manifest.attachments ?? []).some(entry => entry.file === attachment.file)) continue
-    copy(attachment.file)
+    keep(attachment.file)
     ;(manifest.attachments ??= []).push(attachment)
   }
-  for (const id of oldItems.keys()) if (!ids.has(id)) console.log(`注意  前回の ${id} は、新しいテストケースにありません(写していません)`)
-  ;(manifest.notes ??= []).push(
-    `${basename(fromDir)} の結果を ${carried.length} 件引き継いだ(確かめた環境はそのフォルダの notes を見る)。やり直す項目: ${[...redo].join(', ') || 'なし'}`,
-  )
+  for (const id of oldItems.keys()) if (!ids.has(id)) console.log(`注意  前回の ${id} は、今のテストケースにありません(結果を引き継いでいません)`)
+
+  if (old.recordedAt) manifest.recordedAt = old.recordedAt
+  // 前の正本の notes のうち、下書きから作るもの(plan.json・節・グループの説明)に無い行は、テストを行った回の記録(test-run の「実施 …」、
+  // 前の再テストの行など)なので残す。下書きの説明を書き換えた時の前の文も残るので、要らなければ手で消す
+  const base = new Set(list(manifest.notes))
+  const runs = list(old.notes).filter(note => !base.has(note))
+  const commit = manifest.source?.commit ? `、${manifest.source.commit}` : ''
+  manifest.notes = [...list(manifest.notes), ...runs,
+    `再テスト ${today()}${commit}: やり直す項目 ${[...redo].join(', ') || 'なし'}。ほかの ${carried.length} 件は前の結果のまま`]
+
+  // 前の正本が指していて、新しい正本が指さないファイルを消す(撮り直しで要らなくなったもの)
+  const referenced = manifest => [
+    ...(manifest.sections ?? []).flatMap(section => (section.items ?? []).flatMap(item => [item.video, item.image])),
+    ...(manifest.attachments ?? []).map(attachment => attachment.file),
+  ].filter(file => typeof file === 'string' && file)
+  const still = new Set(referenced(manifest))
+  const removed = [...new Set(referenced(old))].filter(file => !still.has(file) && existsSync(join(outDir, file)))
+  for (const file of removed) rmSync(join(outDir, file))
+  return removed
 }
 
 function countResults(manifest) {
@@ -395,7 +418,7 @@ function countResults(manifest) {
 const writeJson = (path, data) => writeFileSync(path, `${JSON.stringify(data, null, 2)}\n`)
 
 function main(argv) {
-  const usage = '使い方: node build-manifest.mjs <作業フォルダ> (--trail | --out <フォルダ> [--results-from <前のフォルダ> --redo <id>,<id>] [--force])'
+  const usage = '使い方: node build-manifest.mjs <作業フォルダ> (--trail | --out <フォルダ> [--retest [--redo <id>,<id>]] [--force])'
   const workDir = argv[0]
   const value = flag => argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : null
   if (!workDir || workDir.startsWith('--') || (!argv.includes('--trail') && !value('--out'))) throw new Error(usage)
@@ -414,8 +437,11 @@ function main(argv) {
   if (!outDir) return
   const manifest = buildManifest(data)
   const target = join(outDir, 'manifest.json')
-  if (existsSync(target) && !argv.includes('--force') && hasResults(readJson(target))) {
-    throw new Error(`${target} には結果があるので上書きしません。やり直す時は、新しいフォルダに --results-from で作ります`)
+  const retest = argv.includes('--retest')
+  if (argv.includes('--redo') && !retest) throw new Error('--redo は --retest と一緒に使います')
+  if (retest && argv.includes('--force')) throw new Error('--retest と --force は一緒に使いません(--force は前の結果を捨てます)')
+  if (!retest && existsSync(target) && !argv.includes('--force') && hasResults(readJson(target))) {
+    throw new Error(`${target} には結果があるので上書きしません。やり直す時は --retest --redo <id>,<id> で、同じフォルダに作り直します`)
   }
   mkdirSync(outDir, { recursive: true })
   for (const attachment of manifest.attachments ?? []) {
@@ -423,15 +449,16 @@ function main(argv) {
     if (!existsSync(source)) throw new Error(`plan.json の添付 ${source} がありません`)
     copyFileSync(source, join(outDir, attachment.file))
   }
-  const from = value('--results-from')
-  if (from) {
+  let removed = []
+  if (retest) {
     const redo = new Set(String(value('--redo') ?? '').split(',').map(id => id.trim()).filter(Boolean))
-    carryOver(manifest, resolve(from), resolve(outDir), redo)
+    removed = carryOver(manifest, resolve(outDir), redo)
   }
   if (hasResults(manifest)) manifest.summary = countResults(manifest)
   writeJson(target, manifest)
   const count = manifest.sections.reduce((sum, section) => sum + section.items.length, 0)
   console.log(`${target} を書きました(${manifest.sections.length} 節、${count} 項目)`)
+  if (removed.length) console.log(`消したファイル(要らなくなったもの。Drive でもゴミ箱に移します): ${removed.join(', ')}`)
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
