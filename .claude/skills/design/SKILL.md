@@ -87,7 +87,10 @@ dev-workbench の場所(以下 `<dev-workbench>`): `${CLAUDE_SKILL_DIR}/../../..
 - すでに確定したデータや、利用者がすでに受け取った結果は変えない。扱いは [viewpoints/existing-data.md](/.claude/skills/design/reference/viewpoints/existing-data.md)
 - `spec.md`・`impl.md`・`test.md` は、ほかの成果物(`search/`・`spec/`・`impl/`・`test/`・`QA.md`)を参照せず、1ファイルで完結させる。参照は QA.md → 下書きの一方通行で、下書きや確定した文書から QA の ID や QA.md を参照しない
 - 下書きのファイル名は `NN_<slug>.md`。NN はそのフォルダの中で作った順の連番、slug は英小文字とハイフン。連番(NN・QA の Q01・受け入れ基準の AC01)の欠番は使い直さない
-- 画面の変更が大きい時は、画面イメージ(SVG など)を `images/` に作り、`spec.md` に相対パスで埋め込む(`![一覧の画面](images/list.svg)`)
+- 新しい画面・表示を足す時と、画面の変更が大きい時は、版(フル版・ライト版)に関わらず、画面イメージ(SVG など)を `images/` に作り、`spec.md` に相対パスで埋め込む(`![一覧の画面](images/list.svg)`)。表だけで済ませない
+  - 描くもの: 広い画面、狭い画面(幅 375px)、正常系以外の状態(空・読み込み中・エラー・権限なし)。色はプロジェクトの決まり(ボタンの役割・色の表など)に合わせる
+  - 作ったら画像にして(ブラウザーで開く、headless のブラウザーで撮る など)、文字の重なり・はみ出しが無いことを見てから載せる
+  - フル版はフェーズ5、ライト版は段2で、`spec.md` と一緒に作る(ユーザーに設計を見せる前に)
 - 詰め漏れの観点([viewpoints/completeness.md](/.claude/skills/design/reference/viewpoints/completeness.md))で確かめながら書く
 
 ### ひな形の使い方
